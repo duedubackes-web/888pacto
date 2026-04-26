@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Axion Oracle - O Pacto</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=MedievalSharp&display=swap');
+
+        :root {
+            --ouro: #d4af37;
+            --fundo: #080808;
+            --sangue: #4a0000;
+            --pergaminho: #d2b48c;
+        }
+
+        body {
+            background: var(--fundo);
+            color: var(--ouro);
+            font-family: 'MedievalSharp', cursive;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-image: url('https://www.transparenttextures.com/patterns/asfalt-dark.png');
+        }
+
+        /* 1. FAIXA DE MERCADO */
+        .propaganda {
+            width: 100%;
+            background: #000;
+            border-bottom: 2px solid var(--ouro);
+            padding: 10px 0;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .propaganda-track {
+            display: inline-block;
+            animation: scroll 30s linear infinite;
+        }
+
+        .propaganda-track a {
+            color: var(--ouro);
+            text-decoration: none;
+            margin: 0 40px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        /* 2. TELA DE PACTO (CADASTRO) */
+        #tela-pacto {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--fundo);
+            z-index: 5000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .formulario {
+            background: rgba(20, 20, 20, 0.9);
+            padding: 30px;
+            border: 2px double var(--ouro);
+            border-radius: 10px;
+            width: 80%;
+            max-width: 400px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #111;
+            border: 1px solid var(--ouro);
+            color: var(--ouro);
+            box-sizing: border-box;
+        }
+
+        /* 3. MESA DE JOGO */
+        .container { padding: 20px; text-align: center; width: 100%; max-width: 600px; }
+
+        .carta {
+            width: 100px; height: 160px;
+            margin: 10px;
+            display: inline-block;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .carta-inner {
+            position: relative;
+            width: 100%; height: 100%;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+
+        .carta.virada .carta-inner { transform: rotateY(180deg); }
+
+        .face {
+            position: absolute;
+            width: 100%; height: 100%;
+            backface-visibility: hidden;
+            border-radius: 8px;
+            border: 2px solid var(--ouro);
+        }
+
+        .verso { background: #1a1a1a; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+        .frente { 
+            background: var(--pergaminho); color: #000; 
+            transform: rotateY(180deg); padding: 5px; 
+            font-size: 0.7rem; display: flex; flex-direction: column; justify-content: center;
+        }
+
+        /* 4. MODAL DE DESCRIÇÃO */
+        #modal-revelacao {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 6000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .texto-revelado {
+            border: 1px solid var(--ouro);
+            padding: 20px;
+            background: #111;
+            max-width: 500px;
+        }
+
+        @keyframes scroll { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+    </style>
+</head>
+<body>
+
+<div class="propaganda">
+    <div class="propaganda-track">
+        <a href="https://s.shopee.com.br/4VZ9d9en8S">◈ PROTEÇÃO ETERNA ◈</a>
+        <a href="https://s.shopee.com.br/4AwJEZwqqu">◈ INCENSO DOS BRUXOS ◈</a>
+        <a href="https://s.shopee.com.br/3VgcROlb5E">◈ O BARALHO DECA ◈</a>
+    </div>
+</div>
+
+<div id="tela-pacto">
+    <div class="formulario">
+        <h1 style="font-family: 'Cinzel';">O PACTO</h1>
+        <p>Identifique-se para que as cartas reconheçam sua alma.</p>
+        <input type="text" id="nome" placeholder="Seu Nome Completo">
+        <input type="date" id="nascimento">
+        <input type="number" id="cpf" placeholder="Seu CPF">
+        <button onclick="realizarPacto()" style="background:var(--ouro); color:#000; width:100%; padding:15px; border:none; font-weight:bold; cursor:pointer;">INICIAR RITUAL</button>
+    </div>
+</div>
+
+<div class="container">
+    <h1 style="font-family:'Cinzel';">AXION ORACLE</h1>
+    <div id="saudacao"></div>
+    <div id="mesa"></div>
+</div>
+
+<div id="modal-revelacao">
+    <div class="texto-revelado">
+        <h2 id="titulo-carta" style="color:var(--ouro)"></h2>
+        <p id="historia-carta" style="font-style: italic;"></p>
+        <hr border="1" color="#d4af37">
+        <p id="significado-carta"></p>
+        <button onclick="fecharRevelacao()" style="background:var(--sangue); color:var(--ouro); padding:10px 20px; border:1px solid var(--ouro); cursor:pointer;">FECHAR PORTAL</button>
+    </div>
+</div>
+
+<script>
+    let dadosUsuario = {};
+
+    const deckData = [
+        {
+            nome: "O MAGO", 
+            historia: "Sinto em seus dados que novos começos te aguardam. Você tem as ferramentas, mas falta a coragem.",
+            significado: "Representa poder, iniciativa e a capacidade de manifestar seus desejos na matéria."
+        },
+        {
+            nome: "A MORTE", 
+            historia: "Não tema. O CPF que você me deu indica o fim de um ciclo de dívidas ou dores antigas.",
+            significado: "Transformação profunda. Algo precisa morrer para que o novo floresça em sua vida."
+        },
+        {
+            nome: "O DIABO", 
+            historia: "Cuidado com as amarras. Suas buscas recentes indicam uma obsessão que pode te aprisionar.",
+            significado: "Simboliza tentação, materialismo excessivo e a necessidade de libertar-se de vícios."
+        }
+    ];
+
+    function realizarPacto() {
+        const nome = document.getElementById('nome').value;
+        const nascimento = document.getElementById('nascimento').value;
+        const cpf = document.getElementById('cpf').value;
+
+        if(!nome || !nascimento || !cpf) {
+            alert("O ritual exige seus dados completos!");
+            return;
+        }
+
+        dadosUsuario = { nome, nascimento, cpf };
+        document.getElementById('tela-pacto').style.display = 'none';
+        document.getElementById('saudacao').innerText = `Bem-vindo, ${nome}. As sombras te conhecem.`;
+        montarMesa();
+    }
+
+    function montarMesa() {
+        const mesa = document.getElementById('mesa');
+        for (let i = 0; i < 6; i++) {
+            const card = document.createElement('div');
+            card.className = 'carta';
+            card.innerHTML = `
+                <div class="carta-inner">
+                    <div class="face verso">✨</div>
+                    <div class="face frente">REVELADO</div>
+                </div>
+            `;
+            card.onclick = () => revelarCarta(card);
+            mesa.appendChild(card);
+        }
+    }
+
+    function revelarCarta(elemento) {
+        if(localStorage.getItem('jaUsouHoje') === new Date().toDateString()) {
+            window.location.href = "https://mpago.la/2VWfcgG";
+            return;
+        }
+
+        const info = deckData[Math.floor(Math.random() * deckData.length)];
+        document.getElementById('titulo-carta').innerText = info.nome;
+        document.getElementById('historia-carta').innerText = `"${info.historia}"`;
+        document.getElementById('significado-carta').innerText = info.significado;
+        
+        document.getElementById('modal-revelacao').style.display = 'flex';
+        localStorage.setItem('jaUsouHoje', new Date().toDateString());
+    }
+
+    function fecharRevelacao() {
+        document.getElementById('modal-revelacao').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
